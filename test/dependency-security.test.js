@@ -70,12 +70,12 @@ test("installed vulnerable dependency families are patched", () => {
     ["@sveltejs/kit", "3.0.0"],
     ["cookie", "0.7.0"],
     ["devalue", "5.9.3"],
-    ["glob", "14.0.2"],
-    ["minimatch", "11.0.1"],
+    ["glob", "14.0.6"],
+    ["minimatch", "11.0.8"],
     ["nanoid", "3.3.18"],
     ["postcss", "8.5.23"],
     ["svelte", "5.55.7"],
-    ["tar", "7.5.19"],
+    ["tar", "8.0.2"],
     ["vite", "8.0.16"],
   ]);
   for (const [name, floor] of floors) {
