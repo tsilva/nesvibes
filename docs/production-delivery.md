@@ -45,7 +45,7 @@ Production builds remove Sentry's internal debug statements with the SDK's
 module-load recovery keep their existing configuration. Development retains SDK
 diagnostics, and the hosted source-map upload checks remain enabled.
 
-Infisical Production owns the Sentry upload token. The build job uses the encrypted `SENTRY_AUTH_TOKEN` copy in the GitHub Production environment and confirms the source-map upload before deployment. Refresh that copy after rotating the source token, then rerun delivery.
+GitHub Actions seals the source maps from the exact Production build and removes them from the prebuilt deployment. The trusted shared upload job reads the central Sentry upload token from Infisical and confirms that Sentry processed the bundle before Production promotion. The build receives only public Sentry configuration.
 
 ## Initial browser module recovery
 
