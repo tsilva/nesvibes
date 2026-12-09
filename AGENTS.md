@@ -6,4 +6,4 @@ Local builds skip Sentry source-map uploads. GitHub Actions production builds ha
 
 ## Releases
 
-Use [nesvibes_build-release](.codex/skills/nesvibes_build-release/SKILL.md) for local release gates, authorized publication and exact-commit verification.
+Use [nesvibes_build-release](.agents/skills/nesvibes_build-release/SKILL.md) for local release gates, authorized publication and exact-commit verification.
