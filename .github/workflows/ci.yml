@@ -15,20 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  node-pnpm:
-    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@8656dc987153a82fa6a8fd035337545cd5ba5763
+  test:
+    name: Svelte security and application gates
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@main
     with:
       node-version: "22"
       timeout-minutes: 20
-
-  test:
-    name: Svelte security and application gates
-    needs: node-pnpm
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Require successful shared CI
-        env:
-          CI_RESULT: ${{ needs.node-pnpm.result }}
-        run: test "$CI_RESULT" = success

@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { isAbsolute } from "node:path";
 import adapter from "@sveltejs/adapter-vercel";
 import { sentrySvelteKit } from "@sentry/sveltekit/vite";
 import { defineConfig, loadEnv } from "vite";
@@ -6,11 +8,30 @@ import { SENTRY_ORG, SENTRY_PROJECT } from "./src/lib/sentry-project.js";
 
 export default defineConfig(({ command, mode }) => {
   const isHostedBuild = process.env.VERCEL === "1" && Boolean(process.env.VERCEL_DEPLOYMENT_ID);
-  const authToken = command === "build" && isHostedBuild
+  const handoffSourceMaps = command === "build" && process.env.SENTRY_MAP_HANDOFF === "true";
+  const authToken = command === "build" && isHostedBuild && !handoffSourceMaps
     ? loadEnv(mode, process.cwd(), "").SENTRY_AUTH_TOKEN
     : undefined;
 
+  const vercelAdapter = adapter({ runtime: "nodejs24.x" });
+  const buildAdapter = handoffSourceMaps ? {
+    ...vercelAdapter,
+    async adapt(builder) {
+      const cli = process.env.SENTRY_HANDOFF_CLI;
+      if (!cli || !isAbsolute(cli)) {
+        throw new Error("Missing the verified Sentry CLI for the source-map handoff.");
+      }
+      execFileSync(cli, ["sourcemaps", "inject", "."], {
+        cwd: builder.getServerDirectory(),
+        env: { HOME: process.env.RUNNER_TEMP },
+        stdio: "inherit",
+      });
+      await vercelAdapter.adapt(builder);
+    },
+  } : vercelAdapter;
+
   return {
+    ...(handoffSourceMaps ? { build: { sourcemap: "hidden" } } : {}),
     define: command === "build" ? { __SENTRY_DEBUG__: false } : {},
     plugins: [
       sentrySvelteKit({
@@ -20,7 +41,7 @@ export default defineConfig(({ command, mode }) => {
         autoUploadSourceMaps: Boolean(authToken),
       }),
       sveltekit({
-        adapter: adapter({ runtime: "nodejs24.x" }),
+        adapter: buildAdapter,
         inlineStyleThreshold: 50000,
         tracing: { server: true },
       }),

@@ -1,5 +1,5 @@
-name: NESVibes checks
-description: Audit dependencies, check Svelte and security headers, test the emulator, and build NESVibes.
+name: Repository CI checks
+description: Run the application checks after the locked installation.
 runs:
   using: composite
   steps:
