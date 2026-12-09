@@ -109,6 +109,6 @@ test("manifests and lockfile reject exotic dependency sources", () => {
   assert.doesNotMatch(lockfile, /\b(?:git\+|github:|https?:|file:|link:|workspace:|tarball:)/i);
 
   const workspace = readFileSync(`${root}/pnpm-workspace.yaml`, "utf8");
-  assert.match(workspace, /^minimumReleaseAge: 10080$/m);
+  assert.match(workspace, /^minimumReleaseAge: 1440$/m);
   assert.match(workspace, /^blockExoticSubdeps: true$/m);
 });

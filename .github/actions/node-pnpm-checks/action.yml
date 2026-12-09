@@ -1,0 +1,20 @@
+name: NESVibes checks
+description: Audit dependencies, check Svelte and security headers, test the emulator, and build NESVibes.
+runs:
+  using: composite
+  steps:
+    - name: Audit dependencies
+      shell: bash
+      run: pnpm audit --audit-level high
+    - name: Svelte static checks
+      shell: bash
+      run: pnpm check
+    - name: Test dependency boundaries and application behavior
+      shell: bash
+      run: pnpm test:emu
+    - name: Verify security-header policy
+      shell: bash
+      run: pnpm check:headers
+    - name: Build production application
+      shell: bash
+      run: pnpm build

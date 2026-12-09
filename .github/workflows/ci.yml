@@ -15,40 +15,20 @@ permissions:
   contents: read
 
 jobs:
+  node-pnpm:
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@8656dc987153a82fa6a8fd035337545cd5ba5763
+    with:
+      node-version: "22"
+      timeout-minutes: 20
+
   test:
     name: Svelte security and application gates
+    needs: node-pnpm
+    if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    permissions: {}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-
-      - name: Enable pinned pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@10.27.0 --activate
-
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: Audit dependencies
-        run: pnpm audit --audit-level high
-
-      - name: Svelte static checks
-        run: pnpm check
-
-      - name: Test dependency boundaries and application behavior
-        run: pnpm test:emu
-
-      - name: Verify security-header policy
-        run: pnpm check:headers
-
-      - name: Build production application
-        run: pnpm build
+      - name: Require successful shared CI
+        env:
+          CI_RESULT: ${{ needs.node-pnpm.result }}
+        run: test "$CI_RESULT" = success
