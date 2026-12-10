@@ -8,7 +8,7 @@ updates:
       time: "08:00"
       timezone: Europe/Lisbon
     cooldown:
-      default-days: 7
+      default-days: 1
     open-pull-requests-limit: 5
     ignore:
       # Update manually with the patched Svelte configuration merge. Keep security updates enabled.
@@ -38,7 +38,7 @@ updates:
       time: "08:00"
       timezone: Europe/Lisbon
     cooldown:
-      default-days: 7
+      default-days: 1
     open-pull-requests-limit: 5
     groups:
       actions-minor-patch:
