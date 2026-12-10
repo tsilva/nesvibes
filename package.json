@@ -16,18 +16,18 @@
     "test:emu": "node --test"
   },
   "dependencies": {
-    "@fontsource/silkscreen": "^5.3.0",
-    "@sentry/sveltekit": "11.10.0",
+    "@fontsource/silkscreen": "^5.3.1",
+    "@sentry/sveltekit": "11.24.0",
     "lucide-svelte": "^1.0.1",
-    "svelte": "5.57.3"
+    "svelte": "5.60.2"
   },
   "devDependencies": {
-    "@sveltejs/adapter-vercel": "7.0.2",
-    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/adapter-vercel": "7.0.5",
+    "@sveltejs/kit": "3.5.2",
     "@sveltejs/vite-plugin-svelte": "7.3.2",
-    "playwright": "^1.64.1",
-    "svelte-check": "4.7.8",
-    "vite": "8.3.5",
+    "playwright": "^1.65.2",
+    "svelte-check": "4.7.9",
+    "vite": "8.4.2",
     "typescript": "6.0.3"
   },
   "imports": {
