@@ -68,3 +68,13 @@ with the previous successful automatic run. Changes confined to Markdown under
 The check considers both names of a renamed file. Mixed changes, missing history,
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
+
+## Public page identity
+
+The hosted build marks the homepage and prerendered game pages with
+`data-dpl-id="gha-<run>-<attempt>"`. Cloudflare may cache these documents
+for one day under the anonymous HTML rule. Browsers must revalidate.
+Do not enable edge caching without a verified promotion and purge path.
+Keep SvelteKit data requests and runtime configuration outside that rule.
+Cloudflare Web Analytics uses the zone's regional exclusions and the
+same-origin report endpoint. Verify the beacon on eligible visits.
