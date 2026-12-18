@@ -86,6 +86,13 @@ use per-file SHA-256 paths. The original ROM URLs remain available.
 Local user files stay in the browser. The upload Worker accepts only the
 registered Production workflow and cannot overwrite existing objects.
 
+The publisher uploads the sealed files before starting a separate anonymous
+check in the locked release browser. The browser reads only the public
+sitemap, registered pages and versioned assets. Before promotion it checks
+every published file against the build manifest, including its type, size,
+SHA-256, CORS origin and immutable cache policy. Redirects, challenges and
+cookies fail verification. Keep the upload credentials out of these checks.
+
 Pin the registered caller, cache check, asset verifier and hostname purge
 to the same reviewed shared revision. Update the broker registration,
 exact workflow trust and publisher revision together. Promotion requires
