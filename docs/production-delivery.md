@@ -86,12 +86,19 @@ use per-file SHA-256 paths. The original ROM URLs remain available.
 Local user files stay in the browser. The upload Worker accepts only the
 registered Production workflow and cannot overwrite existing objects.
 
-After upload, the verifier checks every public object against the sealed
-manifest. A 403 with `cf-mitigated: challenge` sends that object to the
-shared R2 browser observer for an independent read. Other 403s fail.
-Both paths check the exact CORS origin, content type, size, SHA-256 and
-immutable cache policy. Neither accepts cookies, redirects or challenge
-pages as evidence. Public checks run without upload credentials.
+The publisher uploads the sealed files, then checks every public URL through
+a read-only edge monitor. The monitor accepts only short-lived GitHub OIDC
+tokens from the registered release and cache workflows. It requests the two
+public NESVibes hostnames without passing on credentials. Cache bypass tests
+use fixed synthetic inputs. Keep the monitor separate from the bucket and the
+publisher. It needs no storage, secrets or site routes.
+
+Install the reviewed shared `.github/actions/nesvibes/monitor.mjs` as
+`nesvibes-edge-monitor` with its single `__REVIEWED_SHA__` placeholder set
+to the full shared commit. Update it with the other workflow pins. The checks
+require the original response metadata, CORS origin, type, size and digest.
+Redirects, cookies and challenges fail verification. Confirm the results
+independently over public HTTPS after a rollout.
 
 Pin the registered caller, cache check, asset verifier and hostname purge
 to the same reviewed shared revision. Update the broker registration,
