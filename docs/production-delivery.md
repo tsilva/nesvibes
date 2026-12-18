@@ -86,12 +86,12 @@ use per-file SHA-256 paths. The original ROM URLs remain available.
 Local user files stay in the browser. The upload Worker accepts only the
 registered Production workflow and cannot overwrite existing objects.
 
-The publisher uploads the sealed files before starting a separate anonymous
-check in the locked release browser. The browser reads only the public
-sitemap, registered pages and versioned assets. Before promotion it checks
-every published file against the build manifest, including its type, size,
-SHA-256, CORS origin and immutable cache policy. Redirects, challenges and
-cookies fail verification. Keep the upload credentials out of these checks.
+After upload, the verifier checks every public object against the sealed
+manifest. A 403 with `cf-mitigated: challenge` sends that object to the
+shared R2 browser observer for an independent read. Other 403s fail.
+Both paths check the exact CORS origin, content type, size, SHA-256 and
+immutable cache policy. Neither accepts cookies, redirects or challenge
+pages as evidence. Public checks run without upload credentials.
 
 Pin the registered caller, cache check, asset verifier and hostname purge
 to the same reviewed shared revision. Update the broker registration,

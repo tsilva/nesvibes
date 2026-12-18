@@ -88,7 +88,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@b9b1d56f299723d944a318993c4b6134f41d607d
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@4b509fdd03097878fbbdda709fe3bb8b1285339b
     with:
       audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
 
@@ -99,7 +99,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/nesvibes.yml@b9b1d56f299723d944a318993c4b6134f41d607d
+    uses: tsilva/.github/.github/workflows/nesvibes.yml@4b509fdd03097878fbbdda709fe3bb8b1285339b
     with:
       stage-only: ${{ inputs.stage_prebuilt == true }}
 
@@ -109,7 +109,7 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@b9b1d56f299723d944a318993c4b6134f41d607d
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@4b509fdd03097878fbbdda709fe3bb8b1285339b
 
   verify-pages:
     needs: invalidate
@@ -118,6 +118,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: tsilva/.github/.github/actions/nesvibes@b9b1d56f299723d944a318993c4b6134f41d607d
+      - uses: tsilva/.github/.github/actions/nesvibes@4b509fdd03097878fbbdda709fe3bb8b1285339b
         with:
           mode: verify
