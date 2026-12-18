@@ -23,7 +23,7 @@ concurrency:
 jobs:
   test:
     name: Svelte security and application gates
-    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@main
+    uses: tsilva/.github/.github/workflows/node-pnpm-ci.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
     with:
       node-version: "22"
       timeout-minutes: 20

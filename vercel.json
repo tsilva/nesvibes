@@ -3,12 +3,14 @@
     {
       "source": "/",
       "headers": [
+        { "key": "Link", "value": "<https://assets-nesvibes.tsilva.eu>; rel=preconnect; crossorigin" },
         { "key": "Cloudflare-CDN-Cache-Control", "value": "public, max-age=86400" }
       ]
     },
     {
       "source": "/play/:slug([a-z0-9-]+)",
       "headers": [
+        { "key": "Link", "value": "<https://assets-nesvibes.tsilva.eu>; rel=preconnect; crossorigin" },
         { "key": "Cloudflare-CDN-Cache-Control", "value": "public, max-age=86400" }
       ]
     },
@@ -26,7 +28,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://browser.sentry-cdn.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://sentry.io; manifest-src 'self'; worker-src 'self'"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/ 'unsafe-inline' https://www.googletagmanager.com https://browser.sentry-cdn.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/ 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com; font-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/; connect-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/ https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://sentry.io; manifest-src 'self'; worker-src 'self'"
         },
         {
           "key": "Strict-Transport-Security",

@@ -12,6 +12,10 @@ export function createRootModuleRecovery({ scope, version, checkForUpdate }) {
     if (!match) return false;
     try {
       const url = new URL(match[1]);
+      if (url.username || url.password || url.search || url.hash) return false;
+      if (url.origin === "https://assets-nesvibes.tsilva.eu") {
+        return /^\/site-assets\/[a-f0-9]{64}\/_app\/immutable\/nodes\/0\.[A-Za-z0-9_-]+\.js$/.test(url.pathname);
+      }
       return url.origin === scope.location.origin &&
         /^\/_app\/immutable\/nodes\/0\.[A-Za-z0-9_-]+\.js$/.test(url.pathname);
     } catch { return false; }

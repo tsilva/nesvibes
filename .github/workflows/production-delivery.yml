@@ -1,12 +1,19 @@
 name: Production delivery
 
+run-name: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) && 'Audit public HTML cache' || 'Production delivery' }}
 on:
+  schedule:
+    - cron: '21 6 * * *'
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
+      cache_audit:
+        description: Check public HTML and assets without publishing
+        type: boolean
+        default: false
       stage_prebuilt:
         description: Stage and verify a GitHub-built artifact without changing production domains
         type: boolean
@@ -16,14 +23,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: production-secret-delivery
+  group: ${{ (github.event_name == 'schedule' || inputs.cache_audit) && 'cache-audit' || 'production-secret-delivery' }}
   cancel-in-progress: false
 
 jobs:
   changes:
-    name: Check for documentation-only changes
+    name: Check for documentation or test changes
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && !inputs.cache_audit && github.actor_id == '26742' && github.triggering_actor == 'tsilva') ||
       (github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
@@ -66,20 +73,51 @@ jobs:
             echo "Only documentation changed. Skipping automatic delivery." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  production:
+      - name: Record intentional delivery skip
+        if: steps.diff.outputs.docs_only == 'true' || inputs.stage_prebuilt
+        run: echo "This run does not promote a release."
+
+  cache:
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
-    name: Production
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.cache_audit && github.actor_id == '26742' && github.triggering_actor == 'tsilva') ||
+       (needs.changes.result == 'success' && needs.changes.outputs.docs_only != 'true' && !inputs.stage_prebuilt))
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-pipeline.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
     with:
-      project_id: prj_Xobvbls2uatrxEW22TwAqXYr2rnF
-      project_name: nesvibes
-      production_domains: '["nesvibes.tsilva.eu"]'
-      public_environment: '["NEXT_PUBLIC_GA_MEASUREMENT_ID","PUBLIC_GOOGLE_ANALYTICS_ID","PUBLIC_SENTRY_DSN"]'
-      inject_browser_maps: true
-      svelte_server_maps: true
-      stage_prebuilt: ${{ inputs.stage_prebuilt == true }}
+      audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
+
+  publish:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/nesvibes.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
+    with:
+      stage-only: ${{ inputs.stage_prebuilt == true }}
+
+  invalidate:
+    needs: publish
+    if: ${{ !inputs.stage_prebuilt }}
+    permissions:
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
+
+  verify-pages:
+    needs: invalidate
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: tsilva/.github/.github/actions/nesvibes@389fdcbf248639fb71b755cd9badeb068f746e0f
+        with:
+          mode: verify

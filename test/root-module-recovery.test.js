@@ -112,3 +112,15 @@ test("root bootstrap rejections recover after SDK init and retain handled teleme
     assert.equal(event.exception.values[0].mechanism.handled, false, "leave the input envelope intact");
   }
 });
+
+test("only the versioned NESVibes root module may recover from R2", async () => {
+  const f = fixture();
+  const recover = createRootModuleRecovery(f);
+  const root = "https://assets-nesvibes.tsilva.eu/site-assets/" + "a".repeat(64) + "/_app/immutable/nodes/0.old.js";
+  for (const path of [root.replace("0.old", "1.old"), root.replace("tsilva.eu", "example.test"),
+    root.replace("a".repeat(64), "latest"), root + "?other"]) {
+    assert.equal(await recover(failure(path)), false);
+  }
+  assert.equal(await recover(failure(root)), true);
+  assert.equal(f.reloads, 1);
+});

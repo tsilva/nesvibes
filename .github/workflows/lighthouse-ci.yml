@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   audit:
-    uses: tsilva/.github/.github/workflows/lighthouse-ci.yml@main
+    uses: tsilva/.github/.github/workflows/lighthouse-ci.yml@389fdcbf248639fb71b755cd9badeb068f746e0f
     with:
       url: "https://nesvibes.tsilva.eu/"
       sample_timings: true

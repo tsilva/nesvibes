@@ -1,6 +1,6 @@
 # Production delivery
 
-A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After checking which files changed, the workflow calls the shared `production-prebuilt-pipeline.yml`, which runs every stage below. After secret scanning, it calls the trusted workflow in public `tsilva/.github`, pinned to a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. A separate GitHub Actions job builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
+A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After checking which files changed, the workflow calls the shared `nesvibes.yml`, which runs every stage below. After secret scanning, it calls the trusted workflow in public `tsilva/.github`, pinned to a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. A separate GitHub Actions job builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
 
 Automatic delivery accepts only successful main-push CI from this repository,
 for the same SHA as the delivery run and the current head of `main`. The CI
@@ -10,7 +10,7 @@ superseded runs cannot deploy. Manual and secret-change relay dispatches remain
 available, but fail immediately if the latest exact-commit CI is not already
 successful. CI artifacts and caches are not imported into the trusted sync job.
 
-Infisical remains the source of application secrets. The shared GitHub reader has Viewer access to the assigned production vaults, and the completed rollout requires its server-side OIDC policy to match the exact approved reusable workflow revision, caller repository IDs, owner ID, main branch and Production context. The trusted `apps.json` selects the source vault and destination from the immutable caller repository ID; app files and inputs cannot change that mapping. The reader itself can access all assigned vaults inside the trusted job. The Infisical reader token stays in the trusted job, which sends the allowlisted values only to their configured Production destination. The Vercel deployment credential remains in this repository's GitHub Production environment.
+Infisical remains the source of application secrets. The shared GitHub reader has Viewer access to the assigned production vaults, and the completed rollout requires its server-side OIDC policy to match the exact approved reusable workflow revision, caller repository IDs, owner ID, main branch and Production context. The trusted `apps.json` selects the source vault and destination from the immutable caller repository ID; app files and inputs cannot change that mapping. The reader itself can access all assigned vaults inside the trusted job. The Infisical reader token stays in the trusted job, which sends the allowlisted values only to their configured Production destination. The Vercel broker reads the registered Production deployment credential inside the trusted job.
 
 The pinned shared source and [trust contract](https://github.com/tsilva/.github/blob/c262be7b75fe4654c170eb5e13240808a70b9936/.github/actions/production-delivery/README.md) are authoritative. App repositories retain only the pinned caller workflow. Source/destination mappings, credential handling and boundary tests are maintained centrally; no app code executes in the privileged job.
 
@@ -18,7 +18,7 @@ The workflow does not run on pull requests or forks, export `.env` files, upload
 
 Automatic secret-change delivery uses a standalone Cloudflare Worker with a private GitHub App, independent of application deployments. Each vault's signed General webhook is restricted to `prod`, `/`, and `secrets.modified`. The relay receives event metadata and never fetches application secrets. It verifies raw-body HMACs and timestamps, stores pending routing metadata durably, coalesces bursts and retries dispatches during GitHub outages. A per-repository installation token starts only the fixed entry workflow on `main`. The relay endpoint is `https://production-deployment-relay.tsilva-production-delivery.workers.dev/infisical`. Webhook activation and per-app live verification are required before calling the automatic path operational.
 
-Use **Actions → Production delivery → Run workflow → main** to recover after fixing a failed workflow. A relay acknowledgement confirms durable acceptance, and a GitHub dispatch acknowledgement confirms only that the run was accepted. Neither confirms deployment success. There is no polling schedule. Deployment credentials expire after one year and need rotation before expiry.
+Use **Actions → Production delivery → Run workflow → main** to recover after fixing a failed workflow. A relay acknowledgement confirms durable acceptance, and a GitHub dispatch acknowledgement confirms only that the run was accepted. Neither confirms deployment success. The daily cache audit is read-only and does not trigger a release. Deployment credentials expire after one year and need rotation before expiry.
 
 Native Infisical syncs are disabled after this workflow has successfully replaced them. Updating a deployment credential in GitHub does not replace application keys in Infisical.
 
@@ -69,12 +69,31 @@ The check considers both names of a renamed file. Mixed changes, missing history
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
 
-## Public page identity
+## Cloudflare delivery
 
 The hosted build marks the homepage and prerendered game pages with
-`data-dpl-id="gha-<run>-<attempt>"`. Cloudflare may cache these documents
-for one day under the anonymous HTML rule. Browsers must revalidate.
-Do not enable edge caching without a verified promotion and purge path.
-Keep SvelteKit data requests and runtime configuration outside that rule.
-Cloudflare Web Analytics uses the zone's regional exclusions and the
-same-origin report endpoint. Verify the beacon on eligible visits.
+`data-dpl-id="gha-<run>-<attempt>"`. Cloudflare caches anonymous HTML for
+one day. Browsers revalidate. Keep cookies, authorization, range requests,
+query strings, SvelteKit data and runtime configuration outside this policy.
+Public pages advertise a preconnect to the R2 domain for Early Hints.
+Preserve Smart Tiered Cache, Speed Brain, HTTP/2, HTTP/3 and negotiated
+compression. Web Analytics follows the zone's regional exclusions.
+
+After source map processing, the shared action places immutable SvelteKit
+modules and styles under a digest of the complete graph on
+`https://assets-nesvibes.tsilva.eu/site-assets/`. Bundled games and notices
+use per-file SHA-256 paths. The original ROM URLs remain available.
+Local user files stay in the browser. The upload Worker accepts only the
+registered Production workflow and cannot overwrite existing objects.
+
+Pin the registered caller, cache check, asset verifier and hostname purge
+to the same reviewed shared revision. Update the broker registration,
+exact workflow trust and publisher revision together. Promotion requires
+successful Sentry processing, public asset checks and cache preflight.
+After promotion invalidate only `nesvibes.tsilva.eu`. Check the release
+marker, browser cache policy, cache hits, CORS and game digests across
+the sitemap. Select `cache_audit` for the same read-only daily check.
+
+If invalidation fails, confirm the live alias before repeating a hostname
+purge. For rollback, revert through a reviewed main commit and the same
+delivery workflow. Preserve previous immutable assets for old tabs.

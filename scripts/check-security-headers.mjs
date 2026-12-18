@@ -7,7 +7,7 @@ const vercelConfigPath = resolve(rootDirectory, "vercel.json");
 const expectedHeaders = new Map([
   [
     "content-security-policy",
-    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://browser.sentry-cdn.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://sentry.io; manifest-src 'self'; worker-src 'self'"
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/ 'unsafe-inline' https://www.googletagmanager.com https://browser.sentry-cdn.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/ 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com; font-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/; connect-src 'self' https://assets-nesvibes.tsilva.eu/site-assets/ https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://sentry.io; manifest-src 'self'; worker-src 'self'"
   ],
   ["strict-transport-security", "max-age=31536000; includeSubDomains; preload"],
   ["referrer-policy", "strict-origin-when-cross-origin"],
@@ -34,6 +34,14 @@ async function loadHeadersFromConfig() {
 
   if (!Array.isArray(config.headers)) {
     throw new Error("vercel.json must contain a top-level headers array.");
+  }
+
+  for (const route of ["/", "/play/:slug([a-z0-9-]+)"]) {
+    const headers = normalizeHeaders(config.headers.find(rule => rule.source === route)?.headers ?? []);
+    if (headers.get("link") !== "<https://assets-nesvibes.tsilva.eu>; rel=preconnect; crossorigin" ||
+        headers.get("cloudflare-cdn-cache-control") !== "public, max-age=86400") {
+      fail(`Missing asset preconnect or public page cache policy on ${route}`);
+    }
   }
 
   const globalRule = config.headers.find((rule) => rule.source === "/(.*)");
