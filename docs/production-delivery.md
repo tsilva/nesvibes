@@ -97,8 +97,11 @@ Install the reviewed shared `.github/actions/nesvibes/monitor.mjs` as
 `nesvibes-edge-monitor` with its single `__REVIEWED_SHA__` placeholder set
 to the full shared commit. Update it with the other workflow pins. The checks
 require the original response metadata, CORS origin, type, size and digest.
-Redirects, cookies and challenges fail verification. Confirm the results
-independently over public HTTPS after a rollout.
+The monitor identifies itself on public requests. Only a Cloudflare 403
+marked as a challenge triggers an independent request from the runner
+using the same URL and probe inputs. A challenge never counts as a pass.
+Redirects and cookies still fail verification. Confirm the results over
+public HTTPS after a rollout.
 
 Pin the registered caller, cache check, asset verifier and hostname purge
 to the same reviewed shared revision. Update the broker registration,
