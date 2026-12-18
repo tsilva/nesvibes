@@ -27,7 +27,7 @@ function createCanvasStub() {
   };
 }
 
-function withRuntimeStubs(run) {
+async function withRuntimeStubs(run) {
   const original = {
     performance: globalThis.performance,
     requestAnimationFrame: globalThis.requestAnimationFrame,
@@ -48,7 +48,7 @@ function withRuntimeStubs(run) {
   globalThis.window = {};
   console.error = () => {};
   try {
-    return run({ frames });
+    return await run({ frames });
   } finally {
     globalThis.performance = original.performance;
     globalThis.requestAnimationFrame = original.requestAnimationFrame;
@@ -233,6 +233,93 @@ test("decoder falls back to byte data for unsupported opcodes", () => withRuntim
   assert.equal(snapshot.instruction.operandText, "$02");
   assert.equal(snapshot.instruction.length, 1);
   assert.equal(snapshot.disassembly.entries.find((entry) => entry.isCurrent)?.address, snapshot.cpu.pc);
+  emulator.destroy();
+}));
+
+test("indexed loads, stores, rotates and unofficial NOPs preserve CPU and PPU timing", () => withRuntimeStubs(() => {
+  const emulator = createNesEmulator({ canvas: createCanvasStub() });
+  emulator.loadRomBytes(createNromFixture([
+    0xa2, 0x01,       // LDX #1
+    0xbd, 0xff, 0xc0, // LDA $C0FF,X crosses a page
+    0x9d, 0xff, 0x00, // STA $00FF,X has fixed timing
+    0x2a,             // ROL A puts bit 7 into carry
+    0x76, 0xff,       // ROR $FF,X wraps to zero page address 0
+    0x1c, 0xff, 0xc0, // unofficial NOP absolute,X
+  ], { patches: [[0xc100, 0x80]] }));
+  stepToPc(emulator, 0xc002);
+  let snapshot = emulator.getDebugSnapshot();
+  for (const [pc, cycles] of [[0xc005, 5], [0xc008, 5], [0xc009, 2], [0xc00b, 6], [0xc00e, 5]]) {
+    const previous = snapshot.ppu.cycle;
+    snapshot = emulator.stepInstruction();
+    assert.equal(snapshot.cpu.pc, pc);
+    assert.equal(snapshot.ppu.cycle - previous, cycles * 3);
+  }
+  assert.equal(snapshot.cpu.a, 0);
+  assert.equal(snapshot.memory.bytes[0], 0x80);
+  assert.equal(emulator.getDebugSnapshot({ startAddress: 0x100 }).memory.bytes[0], 0x80);
+  emulator.destroy();
+}));
+
+test("a running ROM presents the palette, produces pulse audio and clears queued samples on stop", () =>
+  withRuntimeStubs(async ({ frames }) => {
+    const processor = { connect() {}, disconnect() {} };
+    window.AudioContext = class {
+      sampleRate = 48000;
+      createGain() { return { gain: {}, connect() {}, disconnect() {} }; }
+      createScriptProcessor() { return processor; }
+      async resume() {}
+      async close() {}
+    };
+    const canvas = createCanvasStub();
+    const emulator = createNesEmulator({ canvas });
+    await emulator.enableAudio();
+    const write = (address, value) => [0xa9, value, 0x8d, address & 0xff, address >> 8];
+    emulator.loadRomBytes(createNromFixture([
+      ...write(0x2006, 0x3f), ...write(0x2006, 0), ...write(0x2007, 0x21),
+      ...write(0x4015, 1), ...write(0x4000, 0xbf), ...write(0x4002, 0xfd), ...write(0x4003, 0x08),
+      0x4c, 0x23, 0xc0, // JMP to itself
+    ]));
+    frames.values().next().value(51);
+    assert.equal(emulator.getDebugSnapshot().ppu.frameReady, true);
+    const pixels = canvas.state.images.at(-1).image.data;
+    assert.deepEqual([...pixels.slice(-4)], [60, 188, 252, 255]);
+    const samples = new Float32Array(2048);
+    const drain = () => processor.onaudioprocess({ outputBuffer: { getChannelData: () => samples } });
+    drain();
+    assert.ok(samples.every(Number.isFinite));
+    assert.ok(samples.some(value => value > 0) && samples.some(value => value < 0));
+    emulator.stop();
+    drain();
+    assert.ok(samples.every(value => value === 0));
+    emulator.destroy();
+  }));
+
+test("CNROM bank writes change the next pixel even within a background tile", () => withRuntimeStubs(({ frames }) => {
+  const canvas = createCanvasStub();
+  const emulator = createNesEmulator({ canvas });
+  const prg = createNromFixture([
+    0xa9, 0x3f, 0x8d, 0x06, 0x20, // Select palette address $3f01
+    0xa9, 0x01, 0x8d, 0x06, 0x20,
+    0xa9, 0x21, 0x8d, 0x07, 0x20, // Palette entries 1 and 2 have different red values
+    0xa9, 0x22, 0x8d, 0x07, 0x20,
+    0xa9, 0x0a, 0x8d, 0x01, 0x20, // Enable background including the leftmost eight pixels
+    0xa9, 0x00, 0xa2, 0x01,       // A = bank 0, X = bank 1
+    0x8d, 0x00, 0x80,             // $c01d: STA $8000
+    0x8e, 0x00, 0x80,             // STX $8000
+    0x4c, 0x1d, 0xc0,             // Repeat
+  ]);
+  const rom = new Uint8Array(prg.length + 0x4000);
+  rom.set(prg);
+  rom[5] = 2;
+  rom[6] = 0x30;
+  // Tile 0 in each bank selects a different bitplane.
+  rom.fill(0xff, prg.length, prg.length + 8);
+  rom.fill(0xff, prg.length + 0x2008, prg.length + 0x2010);
+  emulator.loadRomBytes(rom);
+  frames.values().next().value(17);
+  const pixels = canvas.state.images.at(-1).image.data;
+  // STA switches at dot 13, four pixels into the second tile. STX switches back 12 dots later.
+  assert.deepEqual([11, 12, 23, 24].map(x => pixels[x * 4]), [104, 60, 60, 104]);
   emulator.destroy();
 }));
 

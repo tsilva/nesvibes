@@ -32,19 +32,6 @@ function countLines(source) {
   return source.endsWith("\n") ? newlineCount : newlineCount + 1;
 }
 
-function formatApproximateLoc(lineCount) {
-  if (lineCount >= 1000) {
-    const thousands = Math.round(lineCount / 100) / 10;
-    const formattedThousands = Number.isInteger(thousands)
-      ? String(thousands.toFixed(0))
-      : String(thousands.toFixed(1));
-
-    return `~${formattedThousands}k LOC`;
-  }
-
-  return `~${lineCount} LOC`;
-}
-
 function compareLibraryEntries(a, b) {
   if (a.sourceKind !== b.sourceKind) {
     return a.sourceKind === "licensed" ? -1 : 1;
@@ -365,9 +352,9 @@ export async function loadNesVibesPageData(selectedGameId = null) {
   const selectedGame = selectedGameId
     ? libraryData.libraryEntries.find((entry) => entry.id === selectedGameId) ?? null
     : null;
-  const emulatorLocLabel = `Single javascript file (${formatApproximateLoc(
-    countLines(emulatorSource)
-  )}) · Vibecoded with GPT-5.4. ❤️`;
+  const lines = countLines(emulatorSource).toLocaleString("en-US");
+  const sourceKB = (Buffer.byteLength(emulatorSource) / 1000).toFixed(1);
+  const emulatorLocLabel = `1 JavaScript file · ${lines} lines · ${sourceKB} KB source · Vibecoded with GPT-5.4 ❤️`;
 
   return {
     emulatorLocLabel,

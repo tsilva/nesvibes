@@ -1,7 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import { getLibraryData, loadNesVibesPageData } from "../src/lib/server/library.js";
+
+test("the banner reports exact lines and source size on the home and game pages", async () => {
+  const source = await readFile(new URL("../src/lib/emu/nes-emulator.js", import.meta.url));
+  const lines = source.toString().split(/\n(?!$)/).length.toLocaleString("en-US");
+  const stats = `1 JavaScript file · ${lines} lines · ${(source.length / 1000).toFixed(1)} KB source`;
+  for (const id of [null, "air-hockey"]) {
+    const page = await loadNesVibesPageData(id);
+    assert.ok(page.emulatorLocLabel.startsWith(stats));
+  }
+});
 
 test("library data is pre-shaped for the page and keeps licensed entries first", async () => {
   const data = await getLibraryData();
