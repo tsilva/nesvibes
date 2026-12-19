@@ -6,6 +6,13 @@
   <!-- repo-tagline:end -->
 </p>
 
+<p align="center">
+  <a href="https://github.com/tsilva/nesvibes/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/nesvibes/ci.yml?branch=main&amp;label=CI" alt="CI workflow status on main" /></a>
+  <a href="https://github.com/tsilva/nesvibes/actions/workflows/production-delivery.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/nesvibes/production-delivery.yml?branch=main&amp;label=Deploy" alt="Production delivery workflow status on main" /></a>
+  <a href="https://github.com/tsilva/nesvibes/blob/main/.github/workflows/ci.yml"><img src="https://img.shields.io/badge/Node.js%20tested-22-blue" alt="Tested with Node.js 22" /></a>
+  <a href="https://github.com/tsilva/nesvibes/blob/main/LICENSE"><img src="https://img.shields.io/badge/Code-MIT-blue" alt="MIT license for project code" /></a>
+</p>
+
 NESVibes plays NES homebrew and public-domain games in your browser. Choose
 a bundled game or drop your own compatible `.nes` file onto the stage.
 
