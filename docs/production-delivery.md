@@ -99,7 +99,10 @@ to the full shared commit. Update it with the other workflow pins. The checks
 require the original response metadata, CORS origin, type, size and digest.
 The monitor identifies itself on public requests. Only a Cloudflare 403
 marked as a challenge triggers an independent request from the runner
-using the same URL and probe inputs. A challenge never counts as a pass.
+using the same URL and probe inputs. If both observations are challenged,
+the locked release browser checks that HTML probe in an isolated context.
+It verifies the outgoing probe headers and inspects the response before
+rendering. A challenge never counts as a pass.
 Redirects and cookies still fail verification. Confirm the results over
 public HTTPS after a rollout.
 
