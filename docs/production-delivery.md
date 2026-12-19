@@ -102,7 +102,13 @@ marked as a challenge triggers an independent request from the runner
 using the same URL and probe inputs. If both observations are challenged,
 the locked release browser checks that HTML probe in an isolated context.
 It verifies the outgoing probe headers and inspects the response before
-rendering. A challenge never counts as a pass.
+rendering. For Speed Brain, the browser checks both the game page and its
+prefetch. Each must return HTTP 200 and a cache hit for the current release.
+A challenge or prefetch refusal never counts as a pass.
+
+When only verification runs again, the workflow confirms the original
+promotion and hostname purge and requires two fresh cache hits for that
+release. Only a new promotion can demonstrate another cache replacement.
 Redirects and cookies still fail verification. Confirm the results over
 public HTTPS after a rollout.
 
