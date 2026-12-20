@@ -42,6 +42,7 @@ export function createSentryOptions(dsn, enabled = isSentryEnabled()) {
   return {
     dsn,
     enabled,
+    release: import.meta.env.VITE_SENTRY_RELEASE,
     tracesSampleRate: 0.1,
     enableLogs: true,
     sendDefaultPii: true,

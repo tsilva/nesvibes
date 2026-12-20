@@ -7,6 +7,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { SENTRY_ORG, SENTRY_PROJECT } from "./src/lib/sentry-project.js";
 
 export default defineConfig(({ command, mode }) => {
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
   const isHostedBuild = process.env.VERCEL === "1" && Boolean(process.env.VERCEL_DEPLOYMENT_ID);
   const handoffSourceMaps = command === "build" && process.env.SENTRY_MAP_HANDOFF === "true";
   const authToken = command === "build" && isHostedBuild && !handoffSourceMaps
@@ -32,7 +33,11 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     ...(handoffSourceMaps ? { build: { sourcemap: "hidden" } } : {}),
-    define: command === "build" ? { __SENTRY_DEBUG__: false } : {},
+    define: command === "build" ? {
+      __SENTRY_DEBUG__: false,
+      "import.meta.env.VITE_SENTRY_RELEASE": /^[0-9a-f]{40}$/.test(commit ?? "")
+        ? JSON.stringify(commit) : "undefined",
+    } : {},
     plugins: [
       sentrySvelteKit({
         org: SENTRY_ORG,
