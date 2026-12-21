@@ -5,7 +5,7 @@ import * as Sentry from "@sentry/sveltekit";
 // authorize this fixed error. A signature is valid for one host and 45 seconds.
 const host = "nesvibes.tsilva.eu";
 const expires = Date.parse("2026-12-21T14:30:00Z");
-const publicKey = { kty: "OKP", crv: "Ed25519", x: "9n0VHlHw4zfvB4Cj7n6j_V4Q-PLDTKliGhAeCdsseQ4" };
+const publicKey = { kty: "OKP", crv: "Ed25519", x: "q9N3I6CPKhKqncgsWTy3v6skFmhT1PKFsC479utvPzo" };
 
 function authorized(headers, path) {
   const now = Date.now();
