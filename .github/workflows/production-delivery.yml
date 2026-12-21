@@ -78,7 +78,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/nesvibes.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/nesvibes.yml@0fe5660cbfb9aa3b9f701ea30fbdc08b6e043416
     with:
       stage-only: ${{ inputs.stage_prebuilt == true }}
 
