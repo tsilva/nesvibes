@@ -5,7 +5,7 @@ import * as Sentry from "@sentry/sveltekit";
 // authorize this fixed error. A signature is valid for one host and 45 seconds.
 const host = "nesvibes.tsilva.eu";
 const expires = Date.parse("2026-12-21T14:30:00Z");
-const publicKey = { kty: "OKP", crv: "Ed25519", x: "eSBaKhN6VzWGqMq1VbjEMMRXPgKXls41iTkbB-ybUz4" };
+const publicKey = { kty: "OKP", crv: "Ed25519", x: "9n0VHlHw4zfvB4Cj7n6j_V4Q-PLDTKliGhAeCdsseQ4" };
 
 function authorized(headers, path) {
   const now = Date.now();
@@ -24,6 +24,8 @@ export async function POST({ request }) {
   const reply = (status, id = undefined) => Response.json(id ? { id } : {}, {
     status, headers: { "Cache-Control": "no-store" },
   });
+  // Require a non-form request and preserve SvelteKit origin protection.
+  if (request.headers.get("content-type") !== "application/json") return reply(404);
   const url = new URL(request.url);
   if (url.search || !authorized(request.headers, url.pathname)) return reply(404);
   const client = Sentry.getClient();
