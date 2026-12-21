@@ -48,7 +48,7 @@ jobs:
     steps:
       - name: Compare with the last confirmed promotion
         id: diff
-        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e71116ed5867caa6f424a642af8f25838f486767
+        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@0fe5660cbfb9aa3b9f701ea30fbdc08b6e043416
         with:
           docs-only: 'true'
 
