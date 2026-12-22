@@ -48,7 +48,7 @@ jobs:
     steps:
       - name: Compare with the last confirmed promotion
         id: diff
-        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e71116ed5867caa6f424a642af8f25838f486767
+        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
         with:
           docs-only: 'true'
 
@@ -67,7 +67,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/nesvibes-cache.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/nesvibes-cache.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
 
@@ -78,7 +78,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/nesvibes.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/nesvibes.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       stage-only: ${{ inputs.stage_prebuilt == true }}
 
@@ -88,7 +88,7 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
 
   verify-pages:
     needs: invalidate
@@ -96,6 +96,6 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/nesvibes-cache.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/nesvibes-cache.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       verify-only: true
